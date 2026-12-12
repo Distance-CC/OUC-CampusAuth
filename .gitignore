@@ -1,0 +1,16 @@
+/dist/
+/bin/
+/obj/
+/.vs/
+*.user
+*.exe
+*.pdb
+*.log
+*.tmp
+.env
+.env.*
+**/campus.json
+**/settings.xml
+**/*diagnostic*.json
+*.p12
+*.pem

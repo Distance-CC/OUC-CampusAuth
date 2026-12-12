@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <AssemblyName>OUC校园网自动认证工具-1.0</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net48</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>5</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="IscsNas.Lucide.arrow-up-right.png" />
+    <None Remove="IscsNas.Lucide.check.png" />
+    <None Remove="IscsNas.Lucide.chevron-down.png" />
+    <None Remove="IscsNas.Lucide.chevron-right.png" />
+    <None Remove="IscsNas.Lucide.circle-alert.png" />
+    <None Remove="IscsNas.Lucide.circle-check.png" />
+    <None Remove="IscsNas.Lucide.circle-question-mark.png" />
+    <None Remove="IscsNas.Lucide.circle.png" />
+    <None Remove="IscsNas.Lucide.cloud.png" />
+    <None Remove="IscsNas.Lucide.copy.png" />
+    <None Remove="IscsNas.Lucide.download.png" />
+    <None Remove="IscsNas.Lucide.ethernet-port.png" />
+    <None Remove="IscsNas.Lucide.file-text.png" />
+    <None Remove="IscsNas.Lucide.folder-open.png" />
+    <None Remove="IscsNas.Lucide.globe.png" />
+    <None Remove="IscsNas.Lucide.hard-drive.png" />
+    <None Remove="IscsNas.Lucide.key-round.png" />
+    <None Remove="IscsNas.Lucide.log-out.png" />
+    <None Remove="IscsNas.Lucide.printer.png" />
+    <None Remove="IscsNas.Lucide.refresh-cw.png" />
+    <None Remove="IscsNas.Lucide.scan-line.png" />
+    <None Remove="IscsNas.Lucide.settings-2.png" />
+    <None Remove="IscsNas.Lucide.shield-check.png" />
+    <None Remove="IscsNas.Lucide.trash.png" />
+    <None Remove="IscsNas.Lucide.user-round.png" />
+    <None Remove="IscsNas.Lucide.wifi.png" />
+    <None Remove="IscsNas.Lucide.License" />
+    <None Remove="IscsNas.Branding.Application.ico" />
+    <None Remove="Campus.Guide" />
+    <EmbeddedResource Include="IscsNas.Lucide.arrow-up-right.png" LogicalName="IscsNas.Lucide.arrow-up-right.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.check.png" LogicalName="IscsNas.Lucide.check.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.chevron-down.png" LogicalName="IscsNas.Lucide.chevron-down.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.chevron-right.png" LogicalName="IscsNas.Lucide.chevron-right.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.circle-alert.png" LogicalName="IscsNas.Lucide.circle-alert.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.circle-check.png" LogicalName="IscsNas.Lucide.circle-check.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.circle-question-mark.png" LogicalName="IscsNas.Lucide.circle-question-mark.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.circle.png" LogicalName="IscsNas.Lucide.circle.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.cloud.png" LogicalName="IscsNas.Lucide.cloud.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.copy.png" LogicalName="IscsNas.Lucide.copy.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.download.png" LogicalName="IscsNas.Lucide.download.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.ethernet-port.png" LogicalName="IscsNas.Lucide.ethernet-port.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.file-text.png" LogicalName="IscsNas.Lucide.file-text.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.folder-open.png" LogicalName="IscsNas.Lucide.folder-open.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.globe.png" LogicalName="IscsNas.Lucide.globe.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.hard-drive.png" LogicalName="IscsNas.Lucide.hard-drive.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.key-round.png" LogicalName="IscsNas.Lucide.key-round.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.log-out.png" LogicalName="IscsNas.Lucide.log-out.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.printer.png" LogicalName="IscsNas.Lucide.printer.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.refresh-cw.png" LogicalName="IscsNas.Lucide.refresh-cw.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.scan-line.png" LogicalName="IscsNas.Lucide.scan-line.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.settings-2.png" LogicalName="IscsNas.Lucide.settings-2.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.shield-check.png" LogicalName="IscsNas.Lucide.shield-check.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.trash.png" LogicalName="IscsNas.Lucide.trash.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.user-round.png" LogicalName="IscsNas.Lucide.user-round.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.wifi.png" LogicalName="IscsNas.Lucide.wifi.png" />
+    <EmbeddedResource Include="IscsNas.Lucide.License" LogicalName="IscsNas.Lucide.License" />
+    <EmbeddedResource Include="IscsNas.Branding.Application.ico" LogicalName="IscsNas.Branding.Application.ico" />
+    <EmbeddedResource Include="Campus.Guide" LogicalName="Campus.Guide" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Core" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+</Project>t>
