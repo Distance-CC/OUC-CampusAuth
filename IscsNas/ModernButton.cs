@@ -8,6 +8,8 @@ namespace IscsNas
 {
 	public class ModernButton : Button
 	{
+		private readonly InteractionMotion interaction;
+
 		private bool primary;
 
 		private bool destructive;
@@ -124,6 +126,7 @@ namespace IscsNas
 
 		public ModernButton()
 		{
+			interaction = new InteractionMotion(this);
 			SetStyle(ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
 			base.FlatStyle = FlatStyle.Flat;
 			base.FlatAppearance.BorderSize = 0;
@@ -169,45 +172,49 @@ namespace IscsNas
 			{
 				return;
 			}
-			bool flag = keyboardDown || (mouseDown && hovered);
+			float position = interaction.Value;
+			float hover = Math.Min(1f, position / 0.6f);
+			float press = Math.Max(0f, (position - 0.6f) / 0.4f);
 			Color color;
 			Color color2;
 			Color color3;
-			if (!base.Enabled)
+			if (SystemInformation.HighContrast)
 			{
-				color = Color.FromArgb(241, 245, 249);
-				color2 = Color.FromArgb(117, 130, 149);
-				color3 = Color.FromArgb(226, 232, 240);
+				color = Enabled && primary ? SystemColors.Highlight : SystemColors.Control;
+				color2 = !Enabled ? SystemColors.GrayText : primary ? SystemColors.HighlightText : SystemColors.ControlText;
+				color3 = SystemColors.WindowText;
+			}
+			else if (!Enabled)
+			{
+				color = OfficeTheme.Input;
+				color2 = OfficeTheme.Muted;
+				color3 = OfficeTheme.Border;
 			}
 			else if (destructive)
 			{
-				color = (flag ? Color.FromArgb(254, 226, 226) : (hovered ? Color.FromArgb(255, 237, 239) : Color.FromArgb(255, 247, 248)));
-				color2 = Color.FromArgb(190, 53, 68);
-				color3 = Color.FromArgb(254, 205, 211);
+				color = OfficeTheme.Mix(Color.FromArgb(255, 247, 245), Color.FromArgb(249, 224, 218), Math.Max(press, hover * 0.6f));
+				color2 = OfficeTheme.Danger;
+				color3 = Color.FromArgb(239, 211, 203);
 			}
 			else if (navigation)
 			{
-				color = ((!primary) ? (flag ? Color.FromArgb(231, 237, 245) : (hovered ? Color.FromArgb(241, 245, 249) : Color.Transparent)) : (flag ? Color.FromArgb(219, 234, 254) : Color.FromArgb(234, 242, 255)));
-				color2 = (primary ? Color.FromArgb(37, 99, 235) : Color.FromArgb(101, 116, 139));
-				color3 = (primary ? Color.FromArgb(208, 225, 253) : Color.Transparent);
+				color = primary ? OfficeTheme.Mix(OfficeTheme.SoftBlue, OfficeTheme.Border, press) :
+					OfficeTheme.Mix(OfficeTheme.Input, OfficeTheme.Border, hover * 0.6f);
+				color2 = primary ? OfficeTheme.Accent : OfficeTheme.Muted;
+				color3 = primary ? OfficeTheme.Accent : OfficeTheme.Border;
 			}
 			else if (primary)
 			{
-				color = (flag ? Color.FromArgb(29, 78, 216) : (hovered ? Color.FromArgb(34, 88, 224) : Color.FromArgb(37, 99, 235)));
+				color = OfficeTheme.Mix(OfficeTheme.Mix(OfficeTheme.Accent, OfficeTheme.AccentHover, hover), OfficeTheme.AccentPressed, press);
 				color2 = Color.White;
 				color3 = color;
 			}
-			else if (ghost)
-			{
-				color = (flag ? Color.FromArgb(226, 232, 240) : (hovered ? Color.FromArgb(235, 240, 247) : Color.FromArgb(245, 247, 250)));
-				color2 = Color.FromArgb(82, 100, 124);
-				color3 = Color.Transparent;
-			}
 			else
 			{
-				color = (flag ? Color.FromArgb(237, 243, 252) : (hovered ? Color.FromArgb(248, 250, 253) : Color.White));
-				color2 = Color.FromArgb(49, 66, 91);
-				color3 = Color.FromArgb(218, 226, 237);
+				color = OfficeTheme.Mix(ghost ? OfficeTheme.Input : OfficeTheme.Surface, OfficeTheme.SoftBlue, hover);
+				color = OfficeTheme.Mix(color, OfficeTheme.Border, press * 0.7f);
+				color2 = OfficeTheme.Ink;
+				color3 = OfficeTheme.Border;
 			}
 			GraphicsState gstate = e.Graphics.Save();
 			float num = NativeStyle.Scale(e.Graphics);
@@ -238,9 +245,9 @@ namespace IscsNas
 			{
 				e.Graphics.Restore(gstate);
 			}
-			int num3 = Math.Max(5, (int)Math.Round(10f * num));
+			int num3 = Math.Max(5, (int)Math.Round(8f * num));
 			int num4 = Math.Max(2, (int)Math.Round(3f * num));
-			Rectangle bounds2 = new Rectangle(base.Padding.Left + num3, base.Padding.Top + num4, Math.Max(0, base.Width - base.Padding.Horizontal - num3 * 2), Math.Max(0, base.Height - base.Padding.Vertical - num4 * 2));
+			Rectangle bounds2 = new Rectangle(base.Padding.Left + num3, base.Padding.Top + num4 + (int)Math.Round(press * num), Math.Max(0, base.Width - base.Padding.Horizontal - num3 * 2), Math.Max(0, base.Height - base.Padding.Vertical - num4 * 2));
 			TextFormatFlags textFormatFlags = TextFormatFlags.EndEllipsis | TextFormatFlags.HorizontalCenter | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.PreserveGraphicsClipping | TextFormatFlags.NoPadding;
 			if (!base.UseMnemonic)
 			{
@@ -295,7 +302,7 @@ namespace IscsNas
 					return;
 				}
 				RectangleF bounds3 = new RectangleF(num10, num10, (float)base.Width - 2f * num10, (float)base.Height - 2f * num10);
-				Color color4 = ((primary && !navigation && !destructive) ? Color.FromArgb(203, 223, 255) : Color.FromArgb(37, 99, 235));
+				Color color4 = ((primary && !navigation && !destructive) ? OfficeTheme.Highlight : OfficeTheme.Accent);
 				using (GraphicsPath path2 = NativeStyle.RoundedRectangle(bounds3, 7f * num))
 				{
 					using (Pen pen2 = new Pen(color4, Math.Max(1.5f, 1.5f * num)))
@@ -342,17 +349,32 @@ namespace IscsNas
 			}
 		}
 
+		private void UpdateInteraction()
+		{
+			if (interaction == null)
+				return;
+			bool pressed = keyboardDown || (mouseDown && hovered);
+			interaction.MoveTo(Enabled ? (pressed ? 1f : hovered ? 0.6f : 0f) : 0f, Enabled);
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing && interaction != null)
+				interaction.Dispose();
+			base.Dispose(disposing);
+		}
+
 		protected override void OnMouseEnter(EventArgs e)
 		{
 			hovered = true;
-			Invalidate();
+			UpdateInteraction();
 			base.OnMouseEnter(e);
 		}
 
 		protected override void OnMouseLeave(EventArgs e)
 		{
 			hovered = false;
-			Invalidate();
+			UpdateInteraction();
 			base.OnMouseLeave(e);
 		}
 
@@ -362,7 +384,7 @@ namespace IscsNas
 			{
 				mouseDown = true;
 				hovered = base.ClientRectangle.Contains(e.Location);
-				Invalidate();
+				UpdateInteraction();
 			}
 			base.OnMouseDown(e);
 		}
@@ -370,7 +392,7 @@ namespace IscsNas
 		protected override void OnMouseUp(MouseEventArgs e)
 		{
 			mouseDown = false;
-			Invalidate();
+			UpdateInteraction();
 			base.OnMouseUp(e);
 		}
 
@@ -379,7 +401,7 @@ namespace IscsNas
 			if (!base.Capture)
 			{
 				mouseDown = false;
-				Invalidate();
+				UpdateInteraction();
 			}
 			base.OnMouseCaptureChanged(e);
 		}
@@ -389,7 +411,7 @@ namespace IscsNas
 			if (e.KeyCode == Keys.Space)
 			{
 				keyboardDown = true;
-				Invalidate();
+				UpdateInteraction();
 			}
 			base.OnKeyDown(e);
 		}
@@ -399,14 +421,14 @@ namespace IscsNas
 			if (e.KeyCode == Keys.Space)
 			{
 				keyboardDown = false;
-				Invalidate();
+				UpdateInteraction();
 			}
 			base.OnKeyUp(e);
 		}
 
 		protected override void OnGotFocus(EventArgs e)
 		{
-			Invalidate();
+			UpdateInteraction();
 			base.OnGotFocus(e);
 		}
 
@@ -414,7 +436,7 @@ namespace IscsNas
 		{
 			keyboardDown = false;
 			mouseDown = false;
-			Invalidate();
+			UpdateInteraction();
 			base.OnLostFocus(e);
 		}
 
@@ -423,7 +445,7 @@ namespace IscsNas
 			mouseDown = false;
 			keyboardDown = false;
 			hovered = false;
-			Invalidate();
+			UpdateInteraction();
 			base.OnEnabledChanged(e);
 		}
 	}

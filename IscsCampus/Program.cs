@@ -10,8 +10,6 @@ namespace IscsCampus
 	{
 		internal const string Product = "OUC校园网自动认证工具";
 
-		internal const string Author = "远方CC";
-
 		internal const string Folder = "OUC-CampusAuth";
 
 		private const string LegacyFolder = "ISCS-CampusAssistant";

@@ -105,9 +105,9 @@ namespace IscsNas
 
 		private readonly TextBox history = new TextBox();
 
-		private readonly CheckBox remember = new CheckBox();
+		private readonly ToggleSwitch remember = new ToggleSwitch();
 
-		private readonly CheckBox automatic = new CheckBox();
+		private readonly ToggleSwitch automatic = new ToggleSwitch();
 
 		private readonly ModernButton refreshWifi = new ModernButton();
 
@@ -349,20 +349,19 @@ namespace IscsNas
 				Name = "campusScroll",
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				Padding = new Padding(20, 6, 20, 16)
+				Padding = new Padding(20, 14, 20, 8)
 			};
 			TableLayoutPanel tableLayoutPanel = (contentLayout = new TableLayoutPanel
 			{
 				Name = "campusContent",
 				Dock = DockStyle.Top,
 				AutoSize = true,
-				MinimumSize = new Size(720, 0),
 				ColumnCount = 1,
 				RowCount = 4,
 				Margin = Padding.Empty
 			});
 			tableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-			int[] array = new int[4] { 48, 300, 406, 160 };
+			int[] array = new int[4] { 88, 261, 366, 139 };
 			foreach (int num in array)
 			{
 				tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, num));
@@ -497,7 +496,7 @@ namespace IscsNas
 			detail.Text = "启动后查询认证状态；需要登录时可点击“立即认证”。";
 			network.Text = "当前网络：尚未检测";
 			identity.Text = "当前认证账号：尚未查询";
-			internet.Text = "系统外网：等待检测当前出口";
+			internet.Text = "等待检测";
 			tips.SetToolTip(internet, "检测实际公网出口及国家／地区，支持本机 VPN／系统代理和路由器代理；与校园网认证分开判断。");
 			if (!preview && inspectInternet != null)
 			{
@@ -516,81 +515,107 @@ namespace IscsNas
 
 		private Control BuildStatus()
 		{
-			CardPanel cardPanel = Card("campusStatusCard");
-			cardPanel.FillColor = OfficeTheme.SoftBlue;
-			cardPanel.BorderColor = Color.Transparent;
-			TableLayoutPanel tableLayoutPanel = Grid(1, 6);
-			tableLayoutPanel.Padding = new Padding(18, 9, 18, 9);
-			tableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-			int[] array = new int[6] { 38, 32, 24, 24, 50, 100 };
-			foreach (int num in array)
-			{
-				tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, num));
-			}
-			ConfigureLabel(title, "campusStatusTitle", 13f, true);
+			var section = Grid(1, 2);
+			section.RowStyles.Add(new RowStyle(SizeType.Absolute, 124f));
+			section.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+			var authCard = Card("campusStatusCard");
+			authCard.FillColor = OfficeTheme.SoftBlue;
+			var status = Grid(1, 4);
+			status.Padding = new Padding(16, 7, 16, 8);
+			foreach (int height in new[] { 36, 20, 20, 20 })
+				status.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+			ConfigureLabel(title, "campusStatusTitle", 12.5f, true);
 			ConfigureLabel(detail, "campusStatusDetail", 9f, false);
-			ConfigureLabel(network, "campusCurrentNetwork", 9f, false);
+			ConfigureLabel(network, "campusCurrentNetwork", 8.5f, false);
 			ConfigureLabel(identity, "campusCurrentAccount", 9f, false);
-			ConfigureLabel(internet, "campusInternet", 9f, false);
 			AddHeadingIcon(title, "shield-check");
+			title.TextChanged += delegate { title.ForeColor = OfficeTheme.Ink; };
 			detail.ForeColor = OfficeTheme.Muted;
 			network.ForeColor = OfficeTheme.Muted;
-			identity.ForeColor = OfficeTheme.Ink;
-			internet.ForeColor = OfficeTheme.Muted;
-			TableLayoutPanel tableLayoutPanel2 = Grid(3, 1);
-			tableLayoutPanel2.Name = "campusStatusActions";
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112f));
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112f));
+
+			var authActions = Grid(3, 1);
+			authActions.Name = "campusStatusActions";
+			authActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+			authActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116f));
+			authActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116f));
 			ConfigureButton(query, "campusQuery", "仅检测认证状态", false);
 			ConfigureButton(authenticate, "campusAuthenticate", "立即认证", true);
-			tableLayoutPanel2.Controls.Add(title, 0, 0);
-			tableLayoutPanel2.Controls.Add(query, 1, 0);
-			tableLayoutPanel2.Controls.Add(authenticate, 2, 0);
-			tableLayoutPanel.Controls.Add(tableLayoutPanel2, 0, 0);
-			tableLayoutPanel.Controls.Add(detail, 0, 1);
-			tableLayoutPanel.Controls.Add(network, 0, 2);
-			tableLayoutPanel.Controls.Add(identity, 0, 3);
-			TableLayoutPanel tableLayoutPanel3 = Grid(2, 1);
-			tableLayoutPanel3.Name = "campusInternetActions";
-			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112f));
+			query.AccessibleName = "仅检测认证状态";
+			authenticate.AccessibleName = "立即认证";
+			tips.SetToolTip(query, "读取当前认证状态和账号。");
+			authActions.Controls.Add(title, 0, 0);
+			authActions.Controls.Add(query, 1, 0);
+			authActions.Controls.Add(authenticate, 2, 0);
+			status.Controls.Add(authActions, 0, 0);
+			status.Controls.Add(detail, 0, 1);
+			status.Controls.Add(network, 0, 2);
+			status.Controls.Add(identity, 0, 3);
+			authCard.Controls.Add(status);
+			section.Controls.Add(authCard, 0, 0);
+
+			var networkCard = Card("campusDiagnosticsCard");
+			var diagnostics = Grid(1, 2);
+			diagnostics.Padding = new Padding(16, 7, 16, 12);
+			diagnostics.RowStyles.Add(new RowStyle(SizeType.Absolute, 34f));
+			diagnostics.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+			var probeHeader = Grid(2, 1);
+			probeHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+			probeHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116f));
+			var heading = TextLabel("外网诊断", 11.5f, true);
+			AddHeadingIcon(heading, "globe");
 			ConfigureButton(checkInternet, "campusCheckInternet", "检测外网", false);
 			checkInternet.Ghost = true;
 			checkInternet.IconName = "refresh-cw";
-			checkInternet.Dock = DockStyle.None;
-			checkInternet.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-			checkInternet.Size = new Size(108, 30);
-			tips.SetToolTip(checkInternet, "按当前路由和 Windows 代理检测外网与公网 IP，不登录或注销校园网，也不修改 VPN。");
-			tableLayoutPanel3.Controls.Add(internet, 0, 0);
-			tableLayoutPanel3.Controls.Add(checkInternet, 1, 0);
-			tableLayoutPanel.Controls.Add(tableLayoutPanel3, 0, 4);
-			TableLayoutPanel tableLayoutPanel4 = Grid(2, 1);
-			tableLayoutPanel4.Name = "campusInterfaceInternet";
-			tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-			tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-			tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-			ConfigureLabel(wifiInternet, "campusWifiInternet", 8.5f, false);
-			ConfigureLabel(wiredInternet, "campusWiredInternet", 8.5f, false);
-			wifiInternet.Text = "WiFi 外网：等待检测";
-			wiredInternet.Text = "有线外网：等待检测";
-			Label label = wifiInternet;
-			Padding padding = (wiredInternet.Padding = new Padding(8, 0, 8, 0));
-			label.Padding = padding;
-			tableLayoutPanel4.Controls.Add(wifiInternet, 0, 0);
-			tableLayoutPanel4.Controls.Add(wiredInternet, 1, 0);
-			tableLayoutPanel.Controls.Add(tableLayoutPanel4, 0, 5);
-			tips.SetToolTip(checkInternet, "分别检测当前系统出口、WiFi 和物理有线网卡；网卡检测绑定各自网络且不使用系统代理，系统出口保留代理／VPN 结果。");
-			cardPanel.Controls.Add(tableLayoutPanel);
-			return cardPanel;
+			checkInternet.AccessibleName = "检测外网";
+			tips.SetToolTip(checkInternet, "分别检测系统出口、WiFi 和物理有线网卡。");
+			probeHeader.Controls.Add(heading, 0, 0);
+			probeHeader.Controls.Add(checkInternet, 1, 0);
+			diagnostics.Controls.Add(probeHeader, 0, 0);
+
+			var probes = Grid(3, 1);
+			probes.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+			for (int i = 0; i < 3; i++)
+				probes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3f));
+			probes.Controls.Add(BuildProbe(internet, "campusInternet", "系统出口", "globe", true), 0, 0);
+			probes.Controls.Add(BuildProbe(wifiInternet, "campusWifiInternet", "WiFi 直连", "wifi", true), 1, 0);
+			probes.Controls.Add(BuildProbe(wiredInternet, "campusWiredInternet", "有线直连", "ethernet-port", false), 2, 0);
+			wifiInternet.Text = "等待检测";
+			wiredInternet.Text = "等待检测";
+			diagnostics.Controls.Add(probes, 0, 1);
+			networkCard.Controls.Add(diagnostics);
+			section.Controls.Add(networkCard, 0, 1);
+			return section;
+		}
+
+		private static Control BuildProbe(Label value, string name, string heading, string icon, bool spaced)
+		{
+			var panel = Card(name + "Card");
+			panel.FillColor = OfficeTheme.Input;
+			panel.Radius = 12;
+			panel.Margin = new Padding(0, 4, spaced ? 8 : 0, 0);
+			panel.Padding = new Padding(9, 4, 9, 6);
+			var layout = Grid(1, 2);
+			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 25f));
+			layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+			var caption = TextLabel(heading, 8.5f, true);
+			AddHeadingIcon(caption, icon);
+			ConfigureLabel(value, name, 8.5f, false);
+			value.ForeColor = OfficeTheme.Muted;
+			value.TextAlign = ContentAlignment.TopLeft;
+			layout.Controls.Add(caption, 0, 0);
+			layout.Controls.Add(value, 0, 1);
+			panel.Controls.Add(layout);
+			return panel;
 		}
 
 		private Control BuildAccountWorkspace()
 		{
 			accountWorkspace = Grid(2, 1);
 			accountWorkspace.Name = "campusAccountWorkspace";
-			accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 252f));
 			accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+			accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 248f));
 			accountWorkspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 			accountWorkspace.ClientSizeChanged += delegate
 			{
@@ -598,8 +623,8 @@ namespace IscsNas
 			};
 			savedAccountsCard = BuildSavedAccounts();
 			configurationCard = BuildConfiguration();
-			accountWorkspace.Controls.Add(savedAccountsCard, 0, 0);
-			accountWorkspace.Controls.Add(configurationCard, 1, 0);
+			accountWorkspace.Controls.Add(configurationCard, 0, 0);
+			accountWorkspace.Controls.Add(savedAccountsCard, 1, 0);
 			return accountWorkspace;
 		}
 
@@ -627,7 +652,7 @@ namespace IscsNas
 			accounts.Dock = DockStyle.Fill;
 			accounts.Margin = Padding.Empty;
 			accounts.BorderStyle = BorderStyle.None;
-			accounts.BackColor = Color.White;
+			accounts.BackColor = OfficeTheme.Surface;
 			accounts.IntegralHeight = false;
 			accounts.DrawMode = DrawMode.OwnerDrawFixed;
 			accounts.ItemHeight = 60;
@@ -638,7 +663,7 @@ namespace IscsNas
 			Panel panel = new Panel();
 			panel.Dock = DockStyle.Fill;
 			panel.Margin = Padding.Empty;
-			panel.BackColor = Color.White;
+			panel.BackColor = OfficeTheme.Surface;
 			Panel panel2 = panel;
 			panel2.Controls.Add(accounts);
 			ConfigureLabel(emptyAccounts, "campusEmptyAccounts", 9f, false);
@@ -700,54 +725,35 @@ namespace IscsNas
 			{
 				return;
 			}
-			float num = contentLayout.RowStyles[0].Height / 48f;
-			bool flag = (float)accountWorkspace.ClientSize.Width < 980f * num;
-			float num2 = (float)(flag ? 656 : 406) * num;
-			bool? flag2 = stackedAccounts;
-			bool flag3 = flag;
-			if (flag2 == true == flag3 && flag2.HasValue && Math.Abs(contentLayout.RowStyles[2].Height - num2) < 0.5f && (flag ? (Math.Abs(accountWorkspace.RowStyles[0].Height - 250f * num) < 0.5f) : (Math.Abs(accountWorkspace.ColumnStyles[0].Width - 252f * num) < 0.5f)))
-			{
+			float scale = contentLayout.RowStyles[0].Height / 88f;
+			bool stacked = accountWorkspace.ClientSize.Width < 850f * scale;
+			float height = (stacked ? 581f : 366f) * scale;
+			if (stackedAccounts == stacked && Math.Abs(contentLayout.RowStyles[2].Height - height) < 0.5f)
 				return;
-			}
+
 			adaptingAccountLayout = true;
 			accountWorkspace.SuspendLayout();
 			try
 			{
-				if (stackedAccounts != flag)
-				{
-					stackedAccounts = flag;
-					accountWorkspace.Controls.Remove(savedAccountsCard);
-					accountWorkspace.Controls.Remove(configurationCard);
-					accountWorkspace.ColumnStyles.Clear();
-					accountWorkspace.RowStyles.Clear();
-					accountWorkspace.ColumnCount = (flag ? 1 : 2);
-					accountWorkspace.RowCount = ((!flag) ? 1 : 2);
-					if (!flag)
-					{
-						accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 252f * num));
-					}
-					accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-					if (flag)
-					{
-						accountWorkspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 250f * num));
-					}
-					accountWorkspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-					accountWorkspace.Controls.Add(savedAccountsCard, 0, 0);
-					accountWorkspace.Controls.Add(configurationCard, (!flag) ? 1 : 0, flag ? 1 : 0);
-				}
-				if (flag)
-				{
-					accountWorkspace.RowStyles[0].Height = 250f * num;
-				}
+				stackedAccounts = stacked;
+				accountWorkspace.Controls.Remove(savedAccountsCard);
+				accountWorkspace.Controls.Remove(configurationCard);
+				accountWorkspace.ColumnStyles.Clear();
+				accountWorkspace.RowStyles.Clear();
+				accountWorkspace.ColumnCount = stacked ? 1 : 2;
+				accountWorkspace.RowCount = stacked ? 2 : 1;
+				accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+				if (stacked)
+					accountWorkspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 366f * scale));
 				else
-				{
-					accountWorkspace.ColumnStyles[0].Width = 252f * num;
-				}
-				savedAccountsCard.Margin = (flag ? new Padding(0, 0, 0, (int)Math.Round(12f * num)) : new Padding(0, 0, (int)Math.Round(12f * num), (int)Math.Round(12f * num)));
-				if (Math.Abs(contentLayout.RowStyles[2].Height - num2) > 0.5f)
-				{
-					contentLayout.RowStyles[2].Height = num2;
-				}
+					accountWorkspace.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 248f * scale));
+				accountWorkspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+				accountWorkspace.Controls.Add(configurationCard, 0, 0);
+				accountWorkspace.Controls.Add(savedAccountsCard, stacked ? 0 : 1, stacked ? 1 : 0);
+				int gap = (int)Math.Round(12f * scale);
+				configurationCard.Margin = new Padding(0, 0, stacked ? 0 : gap, gap);
+				savedAccountsCard.Margin = new Padding(0, 0, 0, gap);
+				contentLayout.RowStyles[2].Height = height;
 			}
 			finally
 			{
@@ -770,7 +776,7 @@ namespace IscsNas
 			bool flag = (e.State & DrawItemState.Selected) != 0;
 			float scale = (float)e.Bounds.Height / 60f;
 			Func<int, int> func = (int value) => (int)Math.Round((float)value * scale);
-			using (SolidBrush brush = new SolidBrush(flag ? Color.FromArgb(227, 238, 255) : accounts.BackColor))
+			using (SolidBrush brush = new SolidBrush(flag ? OfficeTheme.SoftBlue : accounts.BackColor))
 			{
 				e.Graphics.FillRectangle(brush, e.Bounds);
 			}
@@ -782,11 +788,11 @@ namespace IscsNas
 				}
 			}
 			Rectangle rectangle = new Rectangle(e.Bounds.Left + func(9), e.Bounds.Top + func(14), func(30), func(30));
-			using (SolidBrush brush3 = new SolidBrush(flag ? Color.FromArgb(204, 223, 255) : OfficeTheme.Background))
+			using (SolidBrush brush3 = new SolidBrush(flag ? OfficeTheme.Highlight : OfficeTheme.Background))
 			{
 				e.Graphics.FillEllipse(brush3, rectangle);
 			}
-			TextRenderer.DrawText(e.Graphics, "账号", accounts.Font, rectangle, OfficeTheme.Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter);
+			OfficeIcons.Draw(e.Graphics, "user-round", Rectangle.Inflate(rectangle, -func(7), -func(7)), OfficeTheme.Accent);
 			Rectangle bounds = new Rectangle(e.Bounds.Left + func(48), e.Bounds.Top + func(9), Math.Max(1, e.Bounds.Width - func(56)), func(22));
 			TextRenderer.DrawText(e.Graphics, account.Username, accounts.Font, bounds, OfficeTheme.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
 			string text = (string.IsNullOrEmpty(account.Password) ? "需要输入密码" : (account.RememberPassword ? "已记住密码" : "密码仅本次可用"));
@@ -803,30 +809,36 @@ namespace IscsNas
 			configurationLayout = tableLayoutPanel;
 			tableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
 			tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 31f));
-			tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f));
+			tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 42f));
 			tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-			Label label = TextLabel("认证账号", 11f, true);
+			Label label = TextLabel("认证设置", 12f, true);
 			AddHeadingIcon(label, "key-round");
 			tableLayoutPanel.Controls.Add(label, 0, 0);
 			TableLayoutPanel tableLayoutPanel2 = Grid(3, 1);
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130f));
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130f));
+			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104f));
+			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104f));
 			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
 			tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 			ConfigureButton(wirelessMode, "campusWirelessMode", "无线认证", false);
 			ConfigureButton(wiredMode, "campusWiredMode", "有线认证", false);
+			wirelessMode.Navigation = true;
+			wiredMode.Navigation = true;
+			wirelessMode.IconName = "wifi";
+			wiredMode.IconName = "ethernet-port";
 			tableLayoutPanel2.Controls.Add(wirelessMode, 0, 0);
 			tableLayoutPanel2.Controls.Add(wiredMode, 1, 0);
-			Label control = TextLabel("选择认证通道，保留其他网络连接", 8.5f, false);
+			Label control = TextLabel("仅在所选通道认证", 8.5f, false);
+			control.ForeColor = OfficeTheme.Muted;
+			control.Margin = new Padding(10, 0, 0, 0);
 			tableLayoutPanel2.Controls.Add(control, 2, 0);
 			tableLayoutPanel.Controls.Add(tableLayoutPanel2, 0, 1);
 			TableLayoutPanel tableLayoutPanel3 = Grid(4, 9);
 			tableLayoutPanel3.Padding = new Padding(0, 5, 0, 0);
 			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104f));
 			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120f));
+			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92f));
 			tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112f));
-			int[] array = new int[9] { 38, 38, 38, 38, 34, 37, 40, 0, 25 };
+			int[] array = new int[9] { 35, 32, 35, 35, 34, 25, 36, 0, 26 };
 			foreach (int num in array)
 			{
 				tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Absolute, num));
@@ -839,7 +851,7 @@ namespace IscsNas
 			ssid.Dock = DockStyle.Top;
 			ssid.Margin = new Padding(0, 5, 8, 0);
 			ssid.FlatStyle = FlatStyle.Flat;
-			ssid.BackColor = Color.FromArgb(247, 249, 253);
+			ssid.BackColor = OfficeTheme.Input;
 			ssid.ForeColor = OfficeTheme.Ink;
 			ssid.AccessibleDescription = "选择自动认证的 WiFi；选择不会切换电脑当前网络，也可输入未显示的 WiFi 名称。";
 			tips.SetToolTip(ssid, ssid.AccessibleDescription);
@@ -866,6 +878,7 @@ namespace IscsNas
 			tableLayoutPanel3.SetColumnSpan(selectedAccount, 3);
 			AddCaption(tableLayoutPanel3, "校园网账号", 2);
 			username.Name = "campusUsername";
+			username.AccessibleName = "校园网账号";
 			username.MaxLength = 128;
 			CardPanel control2 = InputSurface(username, "campusUsernameSurface");
 			tableLayoutPanel3.Controls.Add(control2, 1, 2);
@@ -874,6 +887,7 @@ namespace IscsNas
 			tableLayoutPanel3.Controls.Add(saveAccount, 3, 2);
 			AddCaption(tableLayoutPanel3, "认证密码", 3);
 			password.Name = "campusPassword";
+			password.AccessibleName = "认证密码";
 			password.MaxLength = 256;
 			password.UseSystemPasswordChar = true;
 			CardPanel control3 = InputSurface(password, "campusPasswordSurface");
@@ -922,7 +936,7 @@ namespace IscsNas
 			history.ScrollBars = ScrollBars.Vertical;
 			history.Dock = DockStyle.Fill;
 			history.BorderStyle = BorderStyle.None;
-			history.BackColor = Color.White;
+			history.BackColor = OfficeTheme.Surface;
 			history.ForeColor = OfficeTheme.Muted;
 			history.Font = new Font(Font.FontFamily, 9f);
 			tableLayoutPanel.Controls.Add(schedule, 0, 0);
@@ -1938,7 +1952,7 @@ namespace IscsNas
 			}
 			if (preview)
 			{
-				internet.Text = "外网：预览模式不访问网络";
+				internet.Text = "预览模式";
 				return Task.FromResult(0);
 			}
 			if (internetChecking)
@@ -1959,9 +1973,10 @@ namespace IscsNas
 			int generation = ++internetGeneration;
 			internetChecking = true;
 			checkInternet.Enabled = false;
+			checkInternet.Text = "检测中…";
 			if (force || internetCheckedUtc == DateTime.MinValue)
 			{
-				internet.Text = "系统外网：正在检测当前出口…";
+				internet.Text = "正在检测…";
 				internet.ForeColor = OfficeTheme.Muted;
 				tips.SetToolTip(internet, "按当前路由与 Windows 代理检测。此操作不会登录或注销校园网。");
 			}
@@ -2020,7 +2035,7 @@ namespace IscsNas
 					string stamp = "上次检测 " + (DateTime.TryParse(checkedAt, out observedAt) ? observedAt.ToString("HH:mm:ss") : DateTime.Now.ToString("HH:mm:ss"));
 					if (result.NetworkChanged)
 					{
-						internet.Text = "系统外网：网络已变化，请重新检测";
+						internet.Text = "网络已变化，请重新检测";
 						internet.ForeColor = OfficeTheme.Muted;
 						internetCheckedUtc = DateTime.MinValue;
 					}
@@ -2028,8 +2043,8 @@ namespace IscsNas
 					{
 						internetCheckedUtc = DateTime.UtcNow;
 						string text = (string.IsNullOrEmpty(result.CountryName) ? "未取得" : (result.CountryName + (string.IsNullOrEmpty(result.CountryCode) ? "" : ("（" + result.CountryCode + "）"))));
-						internet.Text = (result.Reachable ? ("系统外网：可访问 · 出口地区：" + text + "\r\n" + (string.IsNullOrEmpty(result.PublicIp) ? "出口 IP 未取得" : ("出口 IP：" + result.PublicIp)) + " · " + stamp) : ("系统外网：暂未确认（可检查网络／代理）\r\n" + stamp));
-						internet.ForeColor = (result.Reachable ? Color.FromArgb(21, 118, 81) : Color.FromArgb(167, 105, 38));
+						internet.Text = (result.Reachable ? ("可访问 · " + text + "\r\n" + (string.IsNullOrEmpty(result.PublicIp) ? "出口 IP 未取得" : result.PublicIp) + "\r\n" + stamp) : ("暂未确认 · 检查网络或代理\r\n" + stamp));
+						internet.ForeColor = (result.Reachable ? OfficeTheme.Green : OfficeTheme.Amber);
 					}
 					tips.SetToolTip(internet, internet.Text + "\r\n检测时间：" + checkedAt + "\r\n" + result.Detail + "\r\n这是本次检测请求的出口，支持本机 VPN／系统代理和路由器代理；分流时不同网站或应用的出口可能不同。\r\n国家／地区由 IP 数据库估算；仅凭出口 IP 无法判断代理位于本机还是路由器，也不代表设备实际位置。\r\n校园网认证仍单独通过所选网卡检查，外网可访问不代表校园网已认证。");
 				}
@@ -2042,8 +2057,8 @@ namespace IscsNas
 				if (!stopped && !base.IsDisposed && !source.IsCancellationRequested && generation == internetGeneration)
 				{
 					internetCheckedUtc = DateTime.UtcNow;
-					internet.Text = "系统外网：暂未确认，请稍后重试";
-					internet.ForeColor = Color.FromArgb(167, 105, 38);
+					internet.Text = "暂未确认，请稍后重试";
+					internet.ForeColor = OfficeTheme.Amber;
 					tips.SetToolTip(internet, "本次检测未完成，不代表电脑一定断网；可以检查 VPN／代理后重新检测。");
 				}
 			}
@@ -2058,6 +2073,7 @@ namespace IscsNas
 				if (!stopped && !base.IsDisposed)
 				{
 					checkInternet.Enabled = true;
+					checkInternet.Text = "检测外网";
 				}
 				completion.TrySetResult(true);
 				bool flag = internetRefreshQueued;
@@ -2100,10 +2116,10 @@ namespace IscsNas
 			}
 			if (!stopped && !base.IsDisposed)
 			{
-				internet.Text = "系统外网：待重新检测当前出口";
+				internet.Text = "待重新检测";
 				internet.ForeColor = OfficeTheme.Muted;
-				wifiInternet.Text = "WiFi 外网：待重新检测";
-				wiredInternet.Text = "有线外网：待重新检测";
+				wifiInternet.Text = "待重新检测";
+				wiredInternet.Text = "待重新检测";
 				Label label = wifiInternet;
 				Color foreColor = (wiredInternet.ForeColor = OfficeTheme.Muted);
 				label.ForeColor = foreColor;
@@ -2115,15 +2131,15 @@ namespace IscsNas
 
 		private void ApplyNetworkInternet(NetworkInternetReport report)
 		{
-			RenderNetworkInternet(wifiInternet, report.Interfaces.Where((InterfaceInternetResult i) => !i.Wired).ToArray(), "WiFi", report.WifiNote);
-			RenderNetworkInternet(wiredInternet, report.Interfaces.Where((InterfaceInternetResult i) => i.Wired).ToArray(), "有线", report.EthernetNote);
+			RenderNetworkInternet(wifiInternet, report.Interfaces.Where((InterfaceInternetResult i) => !i.Wired).ToArray(), report.WifiNote);
+			RenderNetworkInternet(wiredInternet, report.Interfaces.Where((InterfaceInternetResult i) => i.Wired).ToArray(), report.EthernetNote);
 		}
 
-		private void RenderNetworkInternet(Label label, InterfaceInternetResult[] links, string name, string empty)
+		private void RenderNetworkInternet(Label label, InterfaceInternetResult[] links, string empty)
 		{
 			if (links.Length == 0)
 			{
-				label.Text = name + " 外网：" + empty;
+				label.Text = empty;
 				label.ForeColor = OfficeTheme.Muted;
 				tips.SetToolTip(label, label.Text);
 				return;
@@ -2147,7 +2163,7 @@ namespace IscsNas
 				list.Add(text);
 				list2.Add(text + "\r\n本地 IPv4：" + interfaceInternetResult.LocalIPv4 + "\r\n检测时间：" + internetConnectivityResult.CheckedAt + "\r\n" + internetConnectivityResult.Detail);
 			}
-			label.Text = name + " 外网：" + ((links.Length != 1) ? (num + "/" + links.Length + " 个网卡可访问") : ((num == 1) ? "可访问" : "暂未确认")) + "\r\n" + string.Join("\r\n", list.ToArray());
+			label.Text = ((links.Length != 1) ? (num + "/" + links.Length + " 个网卡可访问") : ((num == 1) ? "可访问" : "暂未确认")) + "\r\n" + string.Join("\r\n", list.ToArray());
 			label.ForeColor = ((num == links.Length) ? OfficeTheme.Green : OfficeTheme.Amber);
 			tips.SetToolTip(label, string.Join("\r\n\r\n", list2.ToArray()) + "\r\n按网卡直连检测；Windows 代理／VPN 的系统出口单独显示。多网卡详情可在此查看。");
 		}
@@ -2162,7 +2178,7 @@ namespace IscsNas
 				network.Text = "当前网络：" + Safe(report.Network, settings);
 				identity.Text = "当前认证账号：" + Safe(report.Account, settings);
 				tips.SetToolTip(identity, identity.Text + "\r\n认证只通过所选网卡；外网出口检测不作为认证成功的依据。");
-				title.ForeColor = (report.Healthy ? Color.FromArgb(21, 118, 81) : Color.FromArgb(28, 74, 130));
+				title.ForeColor = report.Healthy ? OfficeTheme.Green : OfficeTheme.Ink;
 				tips.SetToolTip(detail, detail.Text);
 				tips.SetToolTip(network, network.Text);
 				string b = title.Text + "\n" + detail.Text + "\n" + identity.Text;
@@ -2225,7 +2241,7 @@ namespace IscsNas
 		private void ShowNotice(string text, bool error)
 		{
 			accountNotice.Text = Safe(text, preferences);
-			accountNotice.ForeColor = (error ? Color.FromArgb(167, 66, 38) : Color.FromArgb(78, 108, 132));
+			accountNotice.ForeColor = (error ? OfficeTheme.Danger : OfficeTheme.Accent);
 			tips.SetToolTip(accountNotice, accountNotice.Text);
 		}
 
@@ -2276,6 +2292,8 @@ namespace IscsNas
 				bool enabled4 = (query.Enabled = flag2 && !reading);
 				modernButton3.Enabled = enabled4;
 				authenticate.Enabled = flag2;
+				query.Text = reading ? "检测中…" : "仅检测认证状态";
+				authenticate.Text = busy ? "认证中…" : "立即认证";
 				checkInternet.Enabled = !internetChecking;
 				automatic.Enabled = flag || (busy && AutomaticEnabled);
 				schedule.Text = (AutomaticEnabled ? ("运行记录 · 自动认证已开启（每 " + AuthenticationIntervalText() + "检查）") : "运行记录 · 自动认证已关闭");
@@ -2342,9 +2360,9 @@ namespace IscsNas
 			CardPanel cardPanel = new CardPanel();
 			cardPanel.Name = name;
 			cardPanel.Dock = DockStyle.Fill;
-			cardPanel.FillColor = Color.White;
+			cardPanel.FillColor = OfficeTheme.Surface;
 			cardPanel.BorderColor = OfficeTheme.Border;
-			cardPanel.Radius = 14;
+			cardPanel.Radius = 16;
 			cardPanel.Margin = new Padding(0, 0, 0, 12);
 			return cardPanel;
 		}
@@ -2421,9 +2439,9 @@ namespace IscsNas
 			{
 				Name = name,
 				Dock = DockStyle.Fill,
-				FillColor = Color.FromArgb(247, 249, 253),
+				FillColor = OfficeTheme.Input,
 				BorderColor = OfficeTheme.Border,
-				Radius = 8,
+				Radius = 10,
 				Padding = new Padding(10, 6, 10, 4),
 				Margin = new Padding(0, 2, 8, 2)
 			};

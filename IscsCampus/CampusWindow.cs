@@ -46,7 +46,7 @@ namespace IscsCampus
 			startup = startupRegistration;
 			store = new OfficePreferencesStore(Path.Combine(data, "settings.xml"));
 			options = store.Load();
-			Text = "OUC校园网自动认证工具 " + typeof(CampusWindow).Assembly.GetName().Version.ToString(2);
+			Text = "OUC校园网自动认证工具 " + typeof(CampusWindow).Assembly.GetName().Version.ToString(3);
 			base.Icon = BrandAssets.LoadApplicationIcon();
 			Font = new Font("Microsoft YaHei UI", 9f);
 			BackColor = OfficeTheme.Background;
@@ -96,7 +96,8 @@ namespace IscsCampus
 			{
 				AutoSize = true,
 				Dock = DockStyle.Fill,
-				Padding = new Padding(12, 2, 8, 4)
+				Padding = new Padding(17, 6, 12, 8),
+				BackColor = OfficeTheme.Surface
 			};
 			AddButton(flowLayoutPanel, "设置", delegate
 			{
@@ -108,6 +109,7 @@ namespace IscsCampus
 			});
 			status.AutoSize = true;
 			status.Margin = new Padding(10, 9, 0, 0);
+			status.ForeColor = OfficeTheme.Amber;
 			flowLayoutPanel.Controls.Add(status);
 			tableLayoutPanel.Controls.Add(flowLayoutPanel, 0, 1);
 			menu.Items.Add("打开校园网认证", null, delegate
@@ -198,51 +200,75 @@ namespace IscsCampus
 
 		private static Control CreateHeading()
 		{
-			TableLayoutPanel tableLayoutPanel = new TableLayoutPanel();
-			tableLayoutPanel.Dock = DockStyle.Fill;
-			tableLayoutPanel.ColumnCount = 3;
-			tableLayoutPanel.RowCount = 1;
-			tableLayoutPanel.Margin = Padding.Empty;
-			TableLayoutPanel tableLayoutPanel2 = tableLayoutPanel;
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-			tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-			Label label = new Label();
-			label.Name = "productTitle";
-			label.Text = "OUC校园网自动认证工具";
-			label.AutoSize = true;
-			label.Anchor = AnchorStyles.Left;
-			label.Margin = Padding.Empty;
-			label.Font = new Font("Microsoft YaHei UI", 16f, FontStyle.Bold);
-			label.ForeColor = OfficeTheme.Ink;
-			Label control = label;
-			Label label2 = new Label();
-			label2.Name = "productAuthor";
-			label2.Text = "作者：远方CC";
-			label2.AutoSize = true;
-			label2.Anchor = AnchorStyles.Left;
-			label2.Margin = new Padding(18, 0, 0, 0);
-			label2.Padding = new Padding(8, 2, 8, 2);
-			label2.Font = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold);
-			label2.ForeColor = Color.FromArgb(14, 83, 91);
-			label2.BackColor = Color.FromArgb(216, 241, 238);
-			Label control2 = label2;
-			tableLayoutPanel2.Controls.Add(control, 0, 0);
-			tableLayoutPanel2.Controls.Add(control2, 1, 0);
-			return tableLayoutPanel2;
+			var banner = new CardPanel
+			{
+				Dock = DockStyle.Fill,
+				Radius = 19,
+				FillColor = OfficeTheme.Header,
+				GradientEnd = OfficeTheme.HeaderEnd,
+				BorderColor = Color.Transparent,
+				Padding = new Padding(16, 8, 16, 8),
+				Margin = new Padding(0, 0, 0, 12)
+			};
+			var columns = new TableLayoutPanel
+			{
+				Dock = DockStyle.Fill,
+				BackColor = Color.Transparent,
+				ColumnCount = 2,
+				RowCount = 1,
+				Margin = Padding.Empty
+			};
+			columns.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58f));
+			columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+			columns.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+			var emblem = new CardPanel
+			{
+				Anchor = AnchorStyles.Left,
+				Size = new Size(43, 43),
+				Radius = 12,
+				FillColor = OfficeTheme.Highlight,
+				BorderColor = Color.Transparent,
+				Margin = Padding.Empty,
+				Padding = new Padding(6)
+			};
+			emblem.Controls.Add(new OfficeIconView
+			{
+				Dock = DockStyle.Fill,
+				IconName = "wifi",
+				IconColor = OfficeTheme.Header
+			});
+
+			var text = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent, Margin = Padding.Empty };
+			text.Controls.Add(new Label
+			{
+				Text = "OUC 校园网自动认证工具",
+				Name = "productTitle",
+				Font = new Font("Microsoft YaHei UI", 17.5f, FontStyle.Bold),
+				Dock = DockStyle.Fill,
+				Margin = Padding.Empty,
+				BackColor = Color.Transparent,
+				ForeColor = Color.White,
+				TextAlign = ContentAlignment.MiddleLeft,
+				AutoEllipsis = true
+			});
+			columns.Controls.Add(emblem, 0, 0);
+			columns.Controls.Add(text, 1, 0);
+			banner.Controls.Add(columns);
+			return banner;
 		}
 
 		private static void AddButton(Control parent, string label, EventHandler click)
 		{
-			ModernButton modernButton = new ModernButton();
-			modernButton.Text = label;
-			modernButton.AutoSize = true;
-			modernButton.Padding = new Padding(9, 2, 9, 2);
-			modernButton.Height = 30;
-			ModernButton modernButton2 = modernButton;
-			modernButton2.Click += click;
-			parent.Controls.Add(modernButton2);
+			var button = new ModernButton
+			{
+				Text = label,
+				IconName = label == "设置" ? "settings-2" : "circle-question-mark",
+				Size = new Size(label == "设置" ? 92 : 112, 33),
+				Ghost = true
+			};
+			button.Click += click;
+			parent.Controls.Add(button);
 		}
 
 		private void UpdateStatus()
@@ -330,6 +356,8 @@ namespace IscsCampus
 			form.Size = new Size(Math.Min(720, base.Width), Math.Min(640, base.Height));
 			form.Icon = base.Icon;
 			form.Font = Font;
+			form.BackColor = OfficeTheme.Background;
+			form.Padding = new Padding(14);
 			using (Form form2 = form)
 			{
 				using (StreamReader streamReader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Campus.Guide")))
@@ -339,7 +367,9 @@ namespace IscsCampus
 					textBox.Multiline = true;
 					textBox.ReadOnly = true;
 					textBox.ScrollBars = ScrollBars.Vertical;
-					textBox.BackColor = Color.White;
+					textBox.BackColor = OfficeTheme.Surface;
+					textBox.ForeColor = OfficeTheme.Ink;
+					textBox.BorderStyle = BorderStyle.None;
 					textBox.Text = streamReader.ReadToEnd().Replace("\r\n", "\n").Replace("\n", "\r\n");
 					TextBox value = textBox;
 					form2.Controls.Add(value);
