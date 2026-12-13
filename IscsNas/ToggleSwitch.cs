@@ -14,8 +14,8 @@ namespace IscsNas
 			motion = new InteractionMotion(this);
 			SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
 				ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
-				ControlStyles.SupportsTransparentBackColor, true);
-			BackColor = Color.Transparent;
+				ControlStyles.Opaque, true);
+			BackColor = OfficeTheme.Surface;
 			ForeColor = OfficeTheme.Ink;
 			Cursor = Cursors.Hand;
 		}
@@ -37,6 +37,11 @@ namespace IscsNas
 
 		protected override void OnPaint(PaintEventArgs e)
 		{
+			// The native checkbox needs an explicit background when owner-drawn.
+			Color background = SystemInformation.HighContrast ? SystemColors.Window : BackColor;
+			using (var brush = new SolidBrush(background))
+				e.Graphics.FillRectangle(brush, e.ClipRectangle);
+
 			float scale = NativeStyle.Scale(e.Graphics);
 			float trackWidth = 36f * scale;
 			float trackHeight = 20f * scale;

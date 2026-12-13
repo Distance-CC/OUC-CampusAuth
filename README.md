@@ -1,11 +1,12 @@
 # OUC 校园网自动认证工具
 
-**[下载 Windows 美化版 EXE（v1.0.1）](https://github.com/Distance-CC/OUC-CampusAuth/releases/download/v1.0.1/OUC-CampusAuth-1.0.1.exe)** · **[下载源码 ZIP](https://github.com/Distance-CC/OUC-CampusAuth/archive/refs/tags/v1.0.1.zip)** · [所有版本](https://github.com/Distance-CC/OUC-CampusAuth/releases)
+**[下载 Windows 美化版 EXE（v1.0.2）](https://github.com/Distance-CC/OUC-CampusAuth/releases/download/v1.0.2/OUC-CampusAuth-1.0.2.exe)** · **[下载源码 ZIP](https://github.com/Distance-CC/OUC-CampusAuth/archive/refs/tags/v1.0.2.zip)** · [所有版本](https://github.com/Distance-CC/OUC-CampusAuth/releases)
 
 适用于中国海洋大学校园网，在 Windows 上查询认证状态、切换认证账号，以及按设定间隔恢复校园网认证。
 
-## v1.0.1 界面更新
+## 美化版界面
 
+- v1.0.2 修复认证和设置界面滑动开关背景可能出现黑条的问题。
 - 认证状态和常用操作集中显示，系统出口、WiFi 和有线诊断分别展示。
 - 有线与无线采用分段切换，按钮有按压反馈，自动认证与记住密码使用滑动开关。
 - 窗口较窄时，认证设置与已保存账号自动改为单列排列。
@@ -30,8 +31,8 @@
 
 ## 源码与构建
 
-项目基于从 1.0 版 EXE 恢复的 C# 工程维护。v1.0.1 的 Release 附件从对应的公开源码构建。
+项目基于从 1.0 版 EXE 恢复的 C# 工程维护。v1.0.2 的 Release 附件从对应的公开源码构建。
 
-在装有 .NET Framework 4.8 的 Windows 10 或 11 上，从仓库目录运行 `./build.ps1`。生成文件位于 `dist/OUC-CampusAuth-1.0.1.exe`。
+在装有 .NET Framework 4.8 的 Windows 10 或 11 上，从仓库目录运行 `./build.ps1`。生成文件位于 `dist/OUC-CampusAuth-1.0.2.exe`。
 
 Lucide 图标的许可文本见 [IscsNas.Lucide.License](IscsNas.Lucide.License)。

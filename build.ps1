@@ -20,7 +20,7 @@ $resources = @(
 
 $dist = Join-Path $PSScriptRoot 'dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
-$output = Join-Path $dist 'OUC-CampusAuth-1.0.1.exe'
+$output = Join-Path $dist 'OUC-CampusAuth-1.0.2.exe'
 $icon = Join-Path $PSScriptRoot 'app.ico'
 $manifest = Join-Path $PSScriptRoot 'app.manifest'
 $options = @(

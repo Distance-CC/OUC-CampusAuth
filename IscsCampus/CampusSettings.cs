@@ -11,18 +11,21 @@ namespace IscsCampus
 		private readonly CheckBox startup = new ToggleSwitch
 		{
 			Text = "登录 Windows 后自动启动到托盘",
+			BackColor = OfficeTheme.Background,
 			AutoSize = true
 		};
 
 		private readonly CheckBox notify = new ToggleSwitch
 		{
 			Text = "认证异常时显示通知",
+			BackColor = OfficeTheme.Background,
 			AutoSize = true
 		};
 
 		private readonly CheckBox hide = new ToggleSwitch
 		{
 			Text = "关闭窗口时继续在托盘运行",
+			BackColor = OfficeTheme.Background,
 			AutoSize = true
 		};
 
